@@ -23,8 +23,8 @@ export async function generateMetadata({ params }: PageProps<"/cooperatives/[slu
   return {
     title: coop.name,
     description: coop.isRegistered
-      ? `${coop.name}, the staff cooperative society of ${coop.mda}. A FEDCOOP member society.`
-      : `${coop.name}, the staff cooperative society of ${coop.mda}. Not yet registered with FEDCOOP.`,
+      ? `${coop.name}${coop.mda ? `, the staff cooperative society of ${coop.mda}` : ""}. A FEDCOOP member society.`
+      : `${coop.name}${coop.mda ? `, the staff cooperative society of ${coop.mda}` : ""}. Not yet registered with FEDCOOP.`,
     alternates: { canonical: `/cooperatives/${coop.slug}` },
   };
 }
@@ -104,7 +104,7 @@ export default async function CoopProfile({ params }: PageProps<"/cooperatives/[
           ) : (
             <p>
               {coop.name}
-              {coop.acronym ? ` (${coop.acronym})` : ""} is the staff cooperative society of {coop.mda}.
+              {coop.acronym ? ` (${coop.acronym})` : ""} {coop.mda ? `is the staff cooperative society of ${coop.mda}.` : "is a staff cooperative society."}
               {registered ? (
                 <>
                   {coop.foundedYear ? ` Founded in ${coop.foundedYear}, it` : " It"} is a member society of{" "}

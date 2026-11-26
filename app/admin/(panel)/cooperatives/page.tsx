@@ -83,7 +83,7 @@ export default function CooperativesAdmin() {
                         {c.isTestData && " · test data"}
                       </p>
                     </td>
-                    <td className={`${table.td} text-ink-muted`}>{stateByCode(c.stateCode)?.name ?? c.stateCode}</td>
+                    <td className={`${table.td} text-ink-muted`}>{stateByCode(c.stateCode)?.name ?? (c.stateCode || "—")}</td>
                     <td className={table.td}>
                       <FlagButton on={c.isRegistered} onClick={() => run(() => setFlag({ id: c._id, flag: "isRegistered", value: !c.isRegistered }))} />
                     </td>

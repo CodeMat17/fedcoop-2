@@ -8,28 +8,25 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ImageField } from "@/components/admin/Media";
-import { ConfirmButton, Empty, Field, Loading, PageHead, Panel, Toggle, list, opt, optNum, slugInput, useRun } from "@/components/admin/ui";
+import { ConfirmButton, Empty, Field, Loading, PageHead, Panel, Toggle, list, opt, useRun } from "@/components/admin/ui";
 import { useUnsavedWarning } from "@/components/admin/useUnsavedWarning";
 import { api } from "@/convex/_generated/api";
 import type { Doc } from "@/convex/_generated/dataModel";
-import { slugify } from "@/convex/slug";
-import { STATES } from "@/lib/states";
 import { btn, input } from "@/lib/ui";
-
-type MdaCategory = Doc<"cooperatives">["mdaCategory"];
-const MDA_CATEGORIES: MdaCategory[] = ["ministry", "department", "agency", "parastatal"];
 
 export default function EditCooperative() {
   const { id } = useParams<{ id: string }>();
   const isNew = id === "new";
   const coop = useQuery(api.admin.cooperatives.get, isNew ? "skip" : { id });
+  // Bumped after each successful add so the form remounts blank.
+  const [blank, setBlank] = useState(0);
 
   if (!isNew && coop === undefined) return <Loading />;
   if (!isNew && coop === null) return <Empty title="Cooperative not found">It may have been deleted.</Empty>;
-  return <CoopForm key={coop?._id ?? "new"} initial={coop ?? undefined} />;
+  return <CoopForm key={coop?._id ?? `new-${blank}`} initial={coop ?? undefined} onCreated={() => setBlank((n) => n + 1)} />;
 }
 
-function CoopForm({ initial }: { initial?: Doc<"cooperatives"> }) {
+function CoopForm({ initial, onCreated }: { initial?: Doc<"cooperatives">; onCreated: () => void }) {
   const router = useRouter();
   const save = useMutation(api.admin.cooperatives.save);
   const remove = useMutation(api.admin.cooperatives.remove);
@@ -39,22 +36,12 @@ function CoopForm({ initial }: { initial?: Doc<"cooperatives"> }) {
 
   const [f, setF] = useState({
     name: initial?.name ?? "",
-    slug: initial?.slug ?? "",
     acronym: initial?.acronym ?? "",
     aliases: (initial?.aliases ?? []).join(", "),
-    mda: initial?.mda ?? "",
-    mdaCategory: initial?.mdaCategory ?? ("ministry" as MdaCategory),
-    stateCode: initial?.stateCode ?? "NG-FC",
-    city: initial?.city ?? "",
     address: initial?.address ?? "",
     about: initial?.about ?? "",
     logoUrl: initial?.logoUrl,
-    foundedYear: String(initial?.foundedYear ?? ""),
-    affiliatedYear: String(initial?.affiliatedYear ?? ""),
-    membershipBand: initial?.membershipBand ?? "",
-    membershipSize: String(initial?.membershipSize ?? ""),
     membershipStatus: (initial?.membershipStatus ?? "") as "" | "active" | "provisional",
-    services: (initial?.services ?? []).join(", "),
     committee: initial?.committee ?? [],
     contactEmail: initial?.contactEmail ?? "",
     contactPhone: initial?.contactPhone ?? "",
@@ -63,7 +50,6 @@ function CoopForm({ initial }: { initial?: Doc<"cooperatives"> }) {
     isRegistered: initial?.isRegistered ?? false,
     isPublished: initial?.isPublished ?? false,
   });
-  const [slugTouched, setSlugTouched] = useState(Boolean(initial));
   const set = (patch: Partial<typeof f>) => {
     setF((prev) => ({ ...prev, ...patch }));
     setDirty(true);
@@ -76,22 +62,12 @@ function CoopForm({ initial }: { initial?: Doc<"cooperatives"> }) {
         save({
           id: initial?._id,
           name: f.name,
-          slug: f.slug,
           acronym: opt(f.acronym),
           aliases: list(f.aliases),
-          mda: f.mda.trim(),
-          mdaCategory: f.mdaCategory,
-          stateCode: f.stateCode,
-          city: opt(f.city),
           address: opt(f.address),
           about: opt(f.about),
           logoUrl: f.logoUrl,
-          foundedYear: optNum(f.foundedYear),
-          affiliatedYear: optNum(f.affiliatedYear),
-          membershipBand: opt(f.membershipBand),
-          membershipSize: optNum(f.membershipSize),
           membershipStatus: f.membershipStatus === "" ? undefined : f.membershipStatus,
-          services: list(f.services),
           committee: committee.length ? committee : undefined,
           contactEmail: opt(f.contactEmail),
           contactPhone: opt(f.contactPhone),
@@ -104,7 +80,10 @@ function CoopForm({ initial }: { initial?: Doc<"cooperatives"> }) {
     );
     if (!id) return;
     setDirty(false);
-    if (!initial) router.replace(`/admin/cooperatives/${id}`);
+    if (!initial) {
+      onCreated();
+      window.scrollTo({ top: 0 });
+    }
   }
 
   const text = (key: keyof typeof f, label: string, props: { type?: string; hint?: string; required?: boolean } = {}) => (
@@ -160,56 +139,21 @@ function CoopForm({ initial }: { initial?: Doc<"cooperatives"> }) {
                 <Input
                   id="c-name"
                   value={f.name}
-                  onChange={(e) => set({ name: e.target.value, ...(slugTouched ? {} : { slug: slugify(e.target.value) }) })}
+                  onChange={(e) => set({ name: e.target.value })}
                   required
                 />
               </Field>
               {text("acronym", "Acronym")}
-              <Field label="URL slug" htmlFor="c-slug" hint={`/cooperatives/${f.slug || "…"}`}>
-                <Input
-                  id="c-slug"
-                  value={f.slug}
-                  onChange={(e) => {
-                    setSlugTouched(true);
-                    set({ slug: slugInput(e.target.value) });
-                  }}
-                />
-              </Field>
               {text("aliases", "Other names", { hint: "Comma-separated; helps search." })}
-              {text("mda", "MDA", { required: true, hint: "Ministry, department or agency the society serves." })}
-              <Field label="MDA type" htmlFor="c-cat">
-                <select id="c-cat" className={input} value={f.mdaCategory} onChange={(e) => set({ mdaCategory: e.target.value as MdaCategory })}>
-                  {MDA_CATEGORIES.map((c) => (
-                    <option key={c} value={c}>
-                      {c[0].toUpperCase() + c.slice(1)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="State" htmlFor="c-state" required>
-                <select id="c-state" className={input} value={f.stateCode} onChange={(e) => set({ stateCode: e.target.value })}>
-                  {STATES.map((s) => (
-                    <option key={s.code} value={s.code}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              {text("city", "City")}
               {text("address", "Address")}
               <Field label="About" htmlFor="c-about" className="md:col-span-2">
                 <Textarea id="c-about" rows={4} value={f.about} onChange={(e) => set({ about: e.target.value })} />
               </Field>
-              {text("services", "Services", { hint: "Comma-separated, e.g. Savings, Loans, Housing." })}
             </div>
           </Panel>
 
           <Panel title="Membership">
             <div className="grid gap-4 md:grid-cols-2">
-              {text("foundedYear", "Year founded", { type: "number" })}
-              {text("affiliatedYear", "Year affiliated", { type: "number" })}
-              {text("membershipSize", "Members", { type: "number" })}
-              {text("membershipBand", "Membership band", { hint: "Shown instead of an exact count, e.g. 500–1,000." })}
               <Field label="Membership status" htmlFor="c-mstatus">
                 <select
                   id="c-mstatus"

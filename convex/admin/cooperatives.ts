@@ -1,25 +1,15 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "../_generated/server";
-import { assertUniqueSlug, requireAdmin, revalidate, slugify } from "../access";
+import { mutation, query, type MutationCtx } from "../_generated/server";
+import { requireAdmin, revalidate, slugify } from "../access";
 
 const fields = {
   name: v.string(),
-  slug: v.string(),
   acronym: v.optional(v.string()),
   aliases: v.array(v.string()),
-  mda: v.string(),
-  mdaCategory: v.union(v.literal("ministry"), v.literal("department"), v.literal("agency"), v.literal("parastatal")),
-  stateCode: v.string(),
-  city: v.optional(v.string()),
   address: v.optional(v.string()),
   about: v.optional(v.string()),
   logoUrl: v.optional(v.string()),
-  foundedYear: v.optional(v.number()),
-  affiliatedYear: v.optional(v.number()),
-  membershipBand: v.optional(v.string()),
-  membershipSize: v.optional(v.number()),
   membershipStatus: v.optional(v.union(v.literal("active"), v.literal("provisional"))),
-  services: v.array(v.string()),
   committee: v.optional(v.array(v.object({ name: v.string(), office: v.string() }))),
   contactEmail: v.optional(v.string()),
   contactPhone: v.optional(v.string()),
@@ -29,7 +19,20 @@ const fields = {
   isPublished: v.boolean(),
 };
 
-const flag = v.union(v.literal("isPublished"), v.literal("isVerified"), v.literal("isRegistered"));
+/** First free slug among base, base-2, base-3… */
+async function uniqueSlug(ctx: MutationCtx, base: string) {
+  const root = base || "cooperative";
+  for (let n = 1; ; n++) {
+    const slug = n === 1 ? root : `${root}-${n}`;
+    const clash = await ctx.db
+      .query("cooperatives")
+      .withIndex("by_slug", (q) => q.eq("slug", slug))
+      .first();
+    if (!clash) return slug;
+  }
+}
+
+const flag =v.union(v.literal("isPublished"), v.literal("isVerified"), v.literal("isRegistered"));
 
 /** Lightweight rows for the table; the editor loads the full document. */
 export const list = query({
@@ -65,12 +68,16 @@ export const get = query({
 
 export const save = mutation({
   args: { id: v.optional(v.id("cooperatives")), ...fields },
-  handler: async (ctx, { id, ...doc }) => {
+  handler: async (ctx, { id, ...input }) => {
     await requireAdmin(ctx);
-    doc.name = doc.name.trim();
-    doc.slug = slugify(doc.slug || doc.name);
-    if (!doc.name || !doc.mda.trim() || !doc.stateCode) throw new ConvexError("Name, MDA and state are required.");
-    await assertUniqueSlug(ctx, "cooperatives", doc.slug, id);
+    const name = input.name.trim();
+    if (!name) throw new ConvexError("Name is required.");
+    // The slug is internal: kept as-is on edit so public links don't break,
+    // generated from the name (and made unique) for new societies.
+    const existing = id ? await ctx.db.get(id) : null;
+    if (id && !existing) throw new ConvexError("Cooperative not found.");
+    const slug = existing?.slug || (await uniqueSlug(ctx, slugify(name)));
+    const doc = { ...input, name, slug };
     if (id) await ctx.db.patch(id, doc);
     else id = await ctx.db.insert("cooperatives", doc);
     await revalidate(ctx, "cooperatives");

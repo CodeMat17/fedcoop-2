@@ -15,7 +15,7 @@ export async function GET() {
     ...NAV_SINGLE.map((l) => ({ type: "Page" as const, title: l.label, href: l.href })),
   ];
 
-  const mdas = Array.from(new Map(coops.map((c) => [c.mda, c])).values());
+  const mdas = Array.from(new Map(coops.flatMap((c) => (c.mda ? [[c.mda, { ...c, mda: c.mda }] as const] : []))).values());
 
   const entries: SearchEntry[] = [
     ...coops.map((c) => ({

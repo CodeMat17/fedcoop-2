@@ -14,7 +14,7 @@ const norm = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[^\w\s]/g
 
 function matches(c: Cooperative, q: string) {
   if (!q) return true;
-  const hay = norm([c.name, c.acronym ?? "", c.mda, ...c.aliases].join(" "));
+  const hay = norm([c.name, c.acronym ?? "", c.mda ?? "", ...c.aliases].join(" "));
   return norm(q).split(/\s+/).every((w) => hay.includes(w));
 }
 

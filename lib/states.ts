@@ -41,5 +41,5 @@ export const STATES: readonly NigeriaState[] = [
   { code: "NG-ZA", name: "Zamfara", slug: "zamfara" },
 ];
 
-export const stateByCode = (code: string) => STATES.find((s) => s.code === code);
+export const stateByCode = (code?: string) => STATES.find((s) => s.code === code);
 export const stateBySlug = (slug: string) => STATES.find((s) => s.slug === slug);

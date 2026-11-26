@@ -142,7 +142,7 @@ export function CoopCard({ coop }: { coop: Cooperative }) {
             </span>
           )}
         </div>
-        <p className="mt-3 text-[0.93rem] text-ink-muted">{coop.mda}</p>
+        {coop.mda && <p className="mt-3 text-[0.93rem] text-ink-muted">{coop.mda}</p>}
         <p className="t-meta mt-1 text-ink-muted">
           {[state?.name, coop.membershipBand && `${coop.membershipBand} members`].filter(Boolean).join(" · ")}
         </p>

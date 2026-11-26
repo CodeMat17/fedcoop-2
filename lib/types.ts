@@ -9,9 +9,9 @@ export type Cooperative = {
   slug: string;
   acronym?: string;
   aliases: string[];
-  mda: string;
-  mdaCategory: MdaCategory;
-  stateCode: string;
+  mda?: string;
+  mdaCategory?: MdaCategory;
+  stateCode?: string;
   city?: string;
   address?: string;
   about?: string;
@@ -21,7 +21,7 @@ export type Cooperative = {
   membershipBand?: string;
   membershipSize?: number;
   membershipStatus?: "active" | "provisional";
-  services: string[];
+  services?: string[];
   committee?: { name: string; office: string }[];
   contactEmail?: string;
   contactPhone?: string;
