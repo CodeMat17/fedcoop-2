@@ -4,7 +4,7 @@ import { Directory } from "@/components/directory/Directory";
 import { PageHero } from "@/components/shared/Page";
 import { getCooperatives } from "@/lib/data";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "All Cooperatives",

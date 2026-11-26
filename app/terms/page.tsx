@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { PageHero, Rich } from "@/components/shared/Page";
 import { getPages } from "@/lib/data";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "Terms of use",

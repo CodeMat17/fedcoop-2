@@ -11,7 +11,7 @@ import { fmtBytes } from "@/lib/format";
 import { PILLARS, pillarBySlug } from "@/lib/site";
 import { btn, card, cn } from "@/lib/ui";
 
-export const revalidate = 3600;
+export const revalidate = false;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

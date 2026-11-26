@@ -3,7 +3,7 @@ import { NAV, NAV_SINGLE, PILLARS } from "@/lib/site";
 import { STATES } from "@/lib/states";
 import type { SearchEntry } from "@/lib/types";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 /** Static search index for the ⌘K palette, rebuilt on revalidation (§13.7). */
 export async function GET() {

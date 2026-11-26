@@ -5,7 +5,7 @@ import { EmptyState, PageHero } from "@/components/shared/Page";
 import { getAlbum, getAlbums } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export async function generateStaticParams() {
   return (await getAlbums()).map((a) => ({ album: a.slug }));

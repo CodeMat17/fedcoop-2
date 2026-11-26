@@ -3,7 +3,7 @@ import { PageHero, Rich } from "@/components/shared/Page";
 import { getPages } from "@/lib/data";
 import { SITE } from "@/lib/site";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "Privacy notice",

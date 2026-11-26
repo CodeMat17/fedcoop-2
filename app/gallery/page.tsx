@@ -7,7 +7,7 @@ import { getAlbums } from "@/lib/data";
 import { fmtDate } from "@/lib/format";
 import { card, cn } from "@/lib/ui";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "Gallery",

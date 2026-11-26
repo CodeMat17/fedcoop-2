@@ -3,7 +3,7 @@ import { getAlbums, getCooperatives, getEvents, getPosts } from "@/lib/data";
 import { PILLARS, SITE } from "@/lib/site";
 import { STATES } from "@/lib/states";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [coops, posts, events, albums] = await Promise.all([getCooperatives(), getPosts(), getEvents(), getAlbums()]);

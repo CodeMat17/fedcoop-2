@@ -10,7 +10,7 @@ import { MEMBERSHIP_CTA, SITE } from "@/lib/site";
 import { stateByCode } from "@/lib/states";
 import { btn, cn, link } from "@/lib/ui";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export async function generateStaticParams() {
   const coops = await getCooperatives();

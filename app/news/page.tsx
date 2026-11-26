@@ -3,7 +3,7 @@ import { NewsList } from "@/components/news/NewsList";
 import { PageHero } from "@/components/shared/Page";
 import { getPosts } from "@/lib/data";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "News",

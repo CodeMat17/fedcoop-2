@@ -11,7 +11,7 @@ import { fmtDate, fmtTime } from "@/lib/format";
 import { SITE } from "@/lib/site";
 import { btn, link } from "@/lib/ui";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export async function generateStaticParams() {
   return (await getEvents()).map((e) => ({ slug: e.slug }));

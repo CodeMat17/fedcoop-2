@@ -3,7 +3,7 @@ import { DirectorCard } from "@/components/about/DirectorCard";
 import { EmptyState, PageHero } from "@/components/shared/Page";
 import { getDirectors } from "@/lib/data";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "Board of Directors",

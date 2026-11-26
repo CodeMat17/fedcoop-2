@@ -37,7 +37,7 @@ async function read<T>(fn: FnName, args: Record<string, unknown>, empty: T, tags
       return (await client.query(anyApi[mod][name], args)) as T;
     },
     [fn, JSON.stringify(args)],
-    { tags, revalidate: 3600 },
+    { tags, revalidate: false },
   );
   try {
     return await cached();

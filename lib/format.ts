@@ -1,6 +1,6 @@
 const WAT = "Africa/Lagos";
 
-/** Render-time clock for ISR pages; the page revalidates hourly, so upcoming/past stays current. */
+/** Render-time clock. Public pages only rebuild on Convex writes; events schedule a rebuild at their start/end (convex/admin/events.ts). */
 export const currentTime = () => Date.now();
 
 export const fmtDate = (ms: number) =>

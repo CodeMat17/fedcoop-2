@@ -1,4 +1,5 @@
 import { ConvexError, v } from "convex/values";
+import { internal } from "../_generated/api";
 import { mutation, query } from "../_generated/server";
 import { assertUniqueSlug, omit, requireAdmin, revalidate, slugify } from "../access";
 
@@ -75,6 +76,11 @@ export const save = mutation({
     if (eventId) await ctx.db.patch(eventId, doc);
     else eventId = await ctx.db.insert("events", doc);
     await revalidate(ctx, "events");
+    // Pages never rebuild on a timer, so schedule a rebuild for when this event
+    // starts (home "upcoming") and ends (events page upcoming → past).
+    for (const at of new Set([doc.startsAt, doc.endsAt ?? doc.startsAt])) {
+      if (at > Date.now()) await ctx.scheduler.runAt(at, internal.revalidate.tags, { tags: ["events"] });
+    }
     return eventId;
   },
 });

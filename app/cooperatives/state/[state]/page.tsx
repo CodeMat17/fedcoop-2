@@ -10,7 +10,7 @@ import { MEMBERSHIP_CTA } from "@/lib/site";
 import { STATES, stateBySlug } from "@/lib/states";
 import { btn, link } from "@/lib/ui";
 
-export const revalidate = 3600;
+export const revalidate = false;
 export const dynamicParams = false;
 
 export function generateStaticParams() {

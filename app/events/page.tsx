@@ -5,7 +5,7 @@ import { EmptyState, PageHero } from "@/components/shared/Page";
 import { getEvents } from "@/lib/data";
 import { currentTime } from "@/lib/format";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = {
   title: "Events",

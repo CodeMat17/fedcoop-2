@@ -23,7 +23,7 @@ import { currentTime } from "@/lib/format";
 import { MEMBERSHIP_CTA, PILLARS } from "@/lib/site";
 import { btn, cn } from "@/lib/ui";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 

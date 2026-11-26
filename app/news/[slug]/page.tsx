@@ -9,7 +9,7 @@ import { getPost, getPosts } from "@/lib/data";
 import { fmtDate, readingTime } from "@/lib/format";
 import { OG_DEFAULTS, OG_IMAGE, SITE, pillarBySlug } from "@/lib/site";
 
-export const revalidate = 3600;
+export const revalidate = false;
 
 export async function generateStaticParams() {
   return (await getPosts()).map((p) => ({ slug: p.slug }));
